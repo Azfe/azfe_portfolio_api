@@ -49,9 +49,11 @@ docker compose up -d
 
 ### Verificar que funciona
 
-- **API**: [http://localhost:8000](http://localhost:8000)
-- **Documentación**: [http://localhost:8000/docs](http://localhost:8000/docs)
-- **Health Check**: [http://localhost:8000/api/v1/health](http://localhost:8000/api/v1/health)
+- **API**: [http://localhost:8080](http://localhost:8080)
+- **Documentación**: [http://localhost:8080/docs](http://localhost:8080/docs)
+- **Health Check**: [http://localhost:8080/api/v1/health](http://localhost:8080/api/v1/health)
+
+> Docker publica la API en el puerto **8080** del host (`8080:8000` en `deployments/docker-compose.yml`); dentro del contenedor escucha en el 8000.
 
 ### Comandos útiles
 
@@ -165,9 +167,9 @@ pytest --cov=app --cov-report=html
 
 Después de iniciar la aplicación, la documentación está disponible en:
 
-- Swagger UI: `http://localhost:8000/docs`
-- Redoc: `http://localhost:8000/redoc`
-- Comprobación de estado: `http://localhost:8000/ping`
+- Swagger UI: `http://localhost:8080/docs`
+- Redoc: `http://localhost:8080/redoc`
+- Comprobación de estado: `http://localhost:8080/ping`
 ```
 
 > **Nota:** *También puedes usar herramientas como Postman o Insomnia para probar los endpoints.*
