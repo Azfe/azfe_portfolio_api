@@ -4,6 +4,7 @@ from app.api.schemas.additional_training_schema import AdditionalTrainingRespons
 from app.api.schemas.certification_schema import CertificationResponse
 from app.api.schemas.contact_info_schema import ContactInformationResponse
 from app.api.schemas.education_schema import EducationResponse
+from app.api.schemas.language_schema import LanguageResponse
 from app.api.schemas.profile_schema import ProfileResponse
 from app.api.schemas.projects_schema import ProjectResponse
 from app.api.schemas.skill_schema import SkillResponse
@@ -35,5 +36,8 @@ class CVCompleteResponse(BaseModel):
     education: list[EducationResponse] = []
     additional_training: list[AdditionalTrainingResponse] = []
     certifications: list[CertificationResponse] = []
+
+    # Idiomas
+    languages: list[LanguageResponse] = []
 
     model_config = ConfigDict(from_attributes=True)

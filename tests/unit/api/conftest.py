@@ -962,6 +962,7 @@ async def _apply_dependency_overrides():
         tools=MOCK_TOOLS,
         additional_training=MOCK_TRAININGS,
         certifications=MOCK_CERTIFICATIONS,
+        languages=MOCK_LANGUAGES,
     )
     app.dependency_overrides[get_get_complete_cv_use_case] = lambda: _mock_command_uc(
         return_value=cv_response

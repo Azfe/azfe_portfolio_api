@@ -26,6 +26,7 @@ class TestGetCompleteCV:
         assert "certifications" in data
         assert "additional_training" in data
         assert "social_networks" in data
+        assert "languages" in data
 
     async def test_cv_profile_has_fields(self, client: AsyncClient):
         response = await client.get(PREFIX)
@@ -44,6 +45,7 @@ class TestGetCompleteCV:
         assert isinstance(data["certifications"], list)
         assert isinstance(data["additional_training"], list)
         assert isinstance(data["social_networks"], list)
+        assert isinstance(data["languages"], list)
 
     async def test_cv_lists_have_items(self, client: AsyncClient):
         response = await client.get(PREFIX)
@@ -51,6 +53,7 @@ class TestGetCompleteCV:
         assert len(data["skills"]) > 0
         assert len(data["work_experiences"]) > 0
         assert len(data["tools"]) > 0
+        assert len(data["languages"]) > 0
 
     async def test_cv_contact_info_has_email(self, client: AsyncClient):
         response = await client.get(PREFIX)
@@ -64,6 +67,13 @@ class TestGetCompleteCV:
         assert "id" in skill
         assert "name" in skill
         assert "order_index" in skill
+
+    async def test_cv_languages_have_correct_schema(self, client: AsyncClient):
+        response = await client.get(PREFIX)
+        language = response.json()["languages"][0]
+        assert "name" in language
+        assert "proficiency" in language
+        assert "order_index" in language
 
 
 class TestDownloadCVPDF:

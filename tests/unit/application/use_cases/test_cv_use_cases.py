@@ -9,6 +9,7 @@ from app.application.dto import GenerateCVPDFRequest, GetCompleteCVRequest
 from app.application.use_cases.cv.generate_cv_pdf import GenerateCVPDFUseCase
 from app.application.use_cases.cv.get_complete_cv import GetCompleteCVUseCase
 from app.domain.entities.education import Education
+from app.domain.entities.language import Language
 from app.domain.entities.profile import Profile
 from app.domain.entities.skill import Skill
 from app.domain.entities.work_experience import WorkExperience
@@ -82,6 +83,9 @@ def _make_all_repos(profile, *, contact_info=None):
     certification_repo = AsyncMock()
     certification_repo.get_all_ordered.return_value = []
 
+    language_repo = AsyncMock()
+    language_repo.get_all_ordered.return_value = []
+
     return (
         profile_repo,
         exp_repo,
@@ -93,6 +97,7 @@ def _make_all_repos(profile, *, contact_info=None):
         tool_repo,
         additional_training_repo,
         certification_repo,
+        language_repo,
     )
 
 
@@ -109,6 +114,7 @@ def _make_use_case(profile, **repo_overrides):
         tool_repo,
         additional_training_repo,
         certification_repo,
+        language_repo,
     ) = repos
     return GetCompleteCVUseCase(
         profile_repository=profile_repo,
@@ -121,6 +127,7 @@ def _make_use_case(profile, **repo_overrides):
         tool_repository=tool_repo,
         additional_training_repository=additional_training_repo,
         certification_repository=certification_repo,
+        language_repository=language_repo,
     )
 
 
@@ -138,6 +145,7 @@ class TestGetCompleteCVUseCase:
             tool_repo,
             additional_training_repo,
             certification_repo,
+            language_repo,
         ) = _make_all_repos(profile)
 
         exp_repo.get_all_ordered.return_value = [_make_experience(profile.id)]
@@ -155,6 +163,7 @@ class TestGetCompleteCVUseCase:
             tool_repository=tool_repo,
             additional_training_repository=additional_training_repo,
             certification_repository=certification_repo,
+            language_repository=language_repo,
         )
         result = await uc.execute(GetCompleteCVRequest())
 
@@ -168,6 +177,7 @@ class TestGetCompleteCVUseCase:
         assert result.tools == []
         assert result.additional_training == []
         assert result.certifications == []
+        assert result.languages == []
 
     async def test_get_cv_no_profile_raises(self):
         profile_repo = AsyncMock()
@@ -184,6 +194,7 @@ class TestGetCompleteCVUseCase:
             tool_repository=AsyncMock(),
             additional_training_repository=AsyncMock(),
             certification_repository=AsyncMock(),
+            language_repository=AsyncMock(),
         )
         with pytest.raises(NotFoundException):
             await uc.execute(GetCompleteCVRequest())
@@ -203,6 +214,35 @@ class TestGetCompleteCVUseCase:
         assert result.tools == []
         assert result.additional_training == []
         assert result.certifications == []
+        assert result.languages == []
+
+    async def test_get_cv_includes_languages(self):
+        profile = _make_profile()
+        repos = _make_all_repos(profile)
+        language_repo = repos[-1]
+        language_repo.get_all_ordered.return_value = [
+            Language.create(
+                profile_id="default_profile",
+                name="Español",
+                order_index=0,
+                proficiency="c2",
+            ),
+            Language.create(
+                profile_id="default_profile",
+                name="Inglés",
+                order_index=1,
+                proficiency="b1",
+            ),
+        ]
+
+        uc = GetCompleteCVUseCase(*repos)
+        result = await uc.execute(GetCompleteCVRequest())
+
+        language_repo.get_all_ordered.assert_awaited_once_with(
+            profile_id="default_profile", ascending=True
+        )
+        assert [lang.name for lang in result.languages] == ["Español", "Inglés"]
+        assert [lang.proficiency for lang in result.languages] == ["c2", "b1"]
 
 
 class TestGenerateCVPDFUseCase:

@@ -93,6 +93,7 @@ class TestCompleteCVResponseCreate:
         assert resp.tools == []
         assert resp.additional_training == []
         assert resp.certifications == []
+        assert resp.languages == []
 
     def test_empty_sections(self):
         profile = _make_profile()
