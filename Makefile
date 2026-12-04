@@ -30,8 +30,8 @@ build:
 up:
 	cd deployments && docker compose up -d
 	@echo "✅ Servicios levantados"
-	@echo "📍 API: http://localhost:8000"
-	@echo "📍 Docs: http://localhost:8000/docs"
+	@echo "📍 API: http://localhost:8080"
+	@echo "📍 Docs: http://localhost:8080/docs"
 	@echo "📍 MongoDB: localhost:27017"
 
 # Detener servicios
