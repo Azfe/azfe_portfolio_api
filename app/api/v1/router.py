@@ -1,5 +1,6 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 
+from app.api.security import require_admin_for_protected_routes
 from app.api.v1.routers import (
     additional_training_router,
     certification_router,
@@ -18,8 +19,12 @@ from app.api.v1.routers import (
     work_experience_router,
 )
 
-# Router principal de la versión 1 de la API
-api_v1_router = APIRouter()
+# Router principal de la versión 1 de la API.
+# La dependencia de seguridad se aplica a TODAS las rutas: exige la clave de
+# administrador en escrituras y recursos privados (ver app/api/security.py).
+api_v1_router = APIRouter(
+    dependencies=[Depends(require_admin_for_protected_routes)],
+)
 
 # ===== SISTEMA =====
 api_v1_router.include_router(health_router.router)
