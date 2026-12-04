@@ -25,6 +25,11 @@ async def lifespan(_app: FastAPI):
     # Startup
     logger.info(f"🚀 Iniciando {settings.PROJECT_NAME} v{settings.VERSION}")
     logger.info(f"📍 Entorno: {settings.ENVIRONMENT}")
+    if not settings.ADMIN_API_KEY:
+        logger.warning(
+            "⚠️ ADMIN_API_KEY no está configurada: los endpoints de escritura "
+            "y privados rechazarán todas las peticiones (401)."
+        )
 
     # Conectar a MongoDB
     await MongoDBClient.connect()
@@ -46,6 +51,8 @@ app = FastAPI(
     docs_url="/docs",
     redoc_url="/redoc",
     openapi_url="/openapi.json",
+    # Mantiene la clave introducida en "Authorize" al recargar Swagger
+    swagger_ui_parameters={"persistAuthorization": True},
 )
 
 # Configurar middlewares
