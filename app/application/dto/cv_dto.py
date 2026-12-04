@@ -10,6 +10,7 @@ from .additional_training_dto import AdditionalTrainingResponse
 from .certification_dto import CertificationResponse
 from .contact_information_dto import ContactInformationResponse
 from .education_dto import EducationResponse
+from .language_dto import LanguageResponse
 from .profile_dto import ProfileResponse
 from .project_dto import ProjectResponse
 from .skill_dto import SkillResponse
@@ -39,6 +40,7 @@ class CompleteCVResponse:
     tools: list[ToolResponse] = field(default_factory=list)
     additional_training: list[AdditionalTrainingResponse] = field(default_factory=list)
     certifications: list[CertificationResponse] = field(default_factory=list)
+    languages: list[LanguageResponse] = field(default_factory=list)
 
     @classmethod
     def create(
@@ -53,6 +55,7 @@ class CompleteCVResponse:
         tools=None,
         additional_training=None,
         certifications=None,
+        languages=None,
     ) -> "CompleteCVResponse":
         """Create complete CV response from entities."""
         return cls(
@@ -78,6 +81,9 @@ class CompleteCVResponse:
             ],
             certifications=[
                 CertificationResponse.from_entity(c) for c in (certifications or [])
+            ],
+            languages=[
+                LanguageResponse.from_entity(lang) for lang in (languages or [])
             ],
         )
 

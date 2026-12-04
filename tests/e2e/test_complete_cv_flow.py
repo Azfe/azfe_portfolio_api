@@ -157,6 +157,7 @@ class TestCVCreationFlow:
         assert cv["certifications"] == []
         assert cv["additional_training"] == []
         assert cv["social_networks"] == []
+        assert cv["languages"] == []
 
 
 class TestCVWithAllResources:

@@ -23,6 +23,7 @@ if TYPE_CHECKING:
         Certification as CertificationType,
         ContactInformation as ContactInformationType,
         Education as EducationType,
+        Language as LanguageType,
         Project as ProjectType,
         Skill as SkillType,
         Tool as ToolType,
@@ -45,6 +46,7 @@ class GetCompleteCVUseCase(IQueryUseCase[GetCompleteCVRequest, CompleteCVRespons
     - Education
     - Additional Training
     - Certifications
+    - Languages
 
     Business Rules:
     - Profile must exist
@@ -63,6 +65,7 @@ class GetCompleteCVUseCase(IQueryUseCase[GetCompleteCVRequest, CompleteCVRespons
     - IOrderedRepository[Education]: For education
     - IOrderedRepository[AdditionalTraining]: For additional training
     - IOrderedRepository[Certification]: For certifications
+    - IOrderedRepository[Language]: For spoken languages
     """
 
     def __init__(
@@ -77,6 +80,7 @@ class GetCompleteCVUseCase(IQueryUseCase[GetCompleteCVRequest, CompleteCVRespons
         tool_repository: IUniqueNameRepository["ToolType"],
         additional_training_repository: IOrderedRepository["AdditionalTrainingType"],
         certification_repository: IOrderedRepository["CertificationType"],
+        language_repository: IOrderedRepository["LanguageType"],
     ):
         self.profile_repo = profile_repository
         self.experience_repo = experience_repository
@@ -88,6 +92,7 @@ class GetCompleteCVUseCase(IQueryUseCase[GetCompleteCVRequest, CompleteCVRespons
         self.tool_repo = tool_repository
         self.additional_training_repo = additional_training_repository
         self.certification_repo = certification_repository
+        self.language_repo = language_repository
 
     async def execute(self, _request: GetCompleteCVRequest) -> CompleteCVResponse:
         """
@@ -155,6 +160,11 @@ class GetCompleteCVUseCase(IQueryUseCase[GetCompleteCVRequest, CompleteCVRespons
             profile_id=_PROFILE_ID, ascending=False
         )
 
+        # Get languages (ordered by order_index, ascending: main language first)
+        languages = await self.language_repo.get_all_ordered(
+            profile_id=_PROFILE_ID, ascending=True
+        )
+
         return CompleteCVResponse.create(
             profile=profile,
             contact_info=contact_info,
@@ -166,4 +176,5 @@ class GetCompleteCVUseCase(IQueryUseCase[GetCompleteCVRequest, CompleteCVRespons
             education=education,
             additional_training=additional_training,
             certifications=certifications,
+            languages=languages,
         )

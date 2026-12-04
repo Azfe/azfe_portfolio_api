@@ -583,6 +583,7 @@ async def get_get_complete_cv_use_case(
         get_additional_training_repository
     ),
     certification_repo: CertificationRepository = Depends(get_certification_repository),
+    language_repo: LanguageRepository = Depends(get_language_repository),
 ) -> GetCompleteCVUseCase:
     return GetCompleteCVUseCase(
         profile_repository=profile_repo,
@@ -595,6 +596,7 @@ async def get_get_complete_cv_use_case(
         tool_repository=tool_repo,
         additional_training_repository=additional_training_repo,
         certification_repository=certification_repo,
+        language_repository=language_repo,
     )
 
 
