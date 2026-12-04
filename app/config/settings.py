@@ -57,6 +57,9 @@ class Settings(BaseSettings):
     SECRET_KEY: str = "your-secret-key-here-change-in-production"
     ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
+    # Clave de administrador para endpoints de escritura y privados
+    # (cabecera X-Admin-Key). Vacía = se rechazan todas las peticiones protegidas.
+    ADMIN_API_KEY: str = Field(default="")
 
     # Email / Notifications (Resend)
     EMAIL_ENABLED: bool = Field(default=False)

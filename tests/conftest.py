@@ -18,6 +18,8 @@ from app.main import app
 
 # ==================== FIXTURES DE CONFIGURACIÓN ====================
 
+TEST_ADMIN_API_KEY = "test-admin-key"
+
 
 @pytest.fixture(scope="session")
 def test_settings() -> Settings:
@@ -32,6 +34,7 @@ def test_settings() -> Settings:
         MONGODB_URL=os.getenv("MONGODB_URL", "mongodb://localhost:27017"),
         MONGODB_DB_NAME="portfolio_test_db",
         SECRET_KEY="test-secret-key-never-use-in-production",
+        ADMIN_API_KEY=TEST_ADMIN_API_KEY,
     )
 
 
@@ -41,7 +44,10 @@ def test_settings() -> Settings:
 @pytest_asyncio.fixture
 async def client(test_settings, monkeypatch) -> AsyncGenerator[AsyncClient, None]:
     """
-    Cliente HTTP asíncrono para testear endpoints de FastAPI.
+    Cliente HTTP asíncrono (como administrador) para testear endpoints de FastAPI.
+
+    Envía la cabecera X-Admin-Key en todas las peticiones. Para probar el
+    acceso anónimo usa el fixture ``anon_client``.
 
     Inicializa MongoDBClient con los settings de test y limpia después.
     El lifespan de la app no se ejecuta con ASGITransport, así que lo hacemos manualmente.
@@ -72,12 +78,28 @@ async def client(test_settings, monkeypatch) -> AsyncGenerator[AsyncClient, None
 
     try:
         async with AsyncClient(
-            transport=ASGITransport(app=app), base_url="http://test"
+            transport=ASGITransport(app=app),
+            base_url="http://test",
+            headers={"X-Admin-Key": TEST_ADMIN_API_KEY},
         ) as ac:
             yield ac
     finally:
         # Asegurar que se desconecta después del test
         await MongoDBClient.disconnect()
+
+
+@pytest_asyncio.fixture
+async def anon_client(client) -> AsyncGenerator[AsyncClient, None]:
+    """
+    Cliente HTTP anónimo (sin X-Admin-Key).
+
+    Reutiliza la configuración del fixture ``client`` (settings de test,
+    MongoDB) pero sin la cabecera de administrador.
+    """
+    async with AsyncClient(
+        transport=ASGITransport(app=app), base_url="http://test"
+    ) as ac:
+        yield ac
 
 
 # ==================== FIXTURES DE BASE DE DATOS ====================
